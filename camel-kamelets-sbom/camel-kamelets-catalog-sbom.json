@@ -1244,12 +1244,12 @@
     "version" : "2.3.0",
     "purl" : "pkg:maven/com.amazon.redshift/redshift-jdbc42@2.3.0"
   }, {
-    "bom-ref" : "pkg:maven/com.databricks/databricks-jdbc@3.4.5",
+    "bom-ref" : "pkg:maven/com.databricks/databricks-jdbc@3.4.6",
     "type" : "library",
     "group" : "com.databricks",
     "name" : "databricks-jdbc",
-    "version" : "3.4.5",
-    "purl" : "pkg:maven/com.databricks/databricks-jdbc@3.4.5"
+    "version" : "3.4.6",
+    "purl" : "pkg:maven/com.databricks/databricks-jdbc@3.4.6"
   }, {
     "bom-ref" : "pkg:maven/net.snowflake/snowflake-jdbc@4.4.1",
     "type" : "library",
@@ -2584,12 +2584,12 @@
     "version" : "3.2.6",
     "purl" : "pkg:maven/org.messaginghub/pooled-jms@3.2.6"
   }, {
-    "bom-ref" : "pkg:maven/org.postgresql/postgresql@42.7.14",
+    "bom-ref" : "pkg:maven/org.postgresql/postgresql@42.7.15",
     "type" : "library",
     "group" : "org.postgresql",
     "name" : "postgresql",
-    "version" : "42.7.14",
-    "purl" : "pkg:maven/org.postgresql/postgresql@42.7.14"
+    "version" : "42.7.15",
+    "purl" : "pkg:maven/org.postgresql/postgresql@42.7.15"
   }, {
     "bom-ref" : "pkg:maven/tools.jackson.datatype/jackson-datatype-joda@3.2.4",
     "type" : "library",
@@ -2798,10 +2798,10 @@
     "dependsOn" : [ "pkg:maven/org.apache.camel/camel-kamelet@4.24.0-SNAPSHOT" ]
   }, {
     "ref" : "kamelet:databricks-sink",
-    "dependsOn" : [ "pkg:maven/com.databricks/databricks-jdbc@3.4.5", "pkg:maven/org.apache.camel/camel-jackson3@4.24.0-SNAPSHOT", "pkg:maven/org.apache.camel/camel-kamelet@4.24.0-SNAPSHOT", "pkg:maven/org.apache.camel/camel-sql@4.24.0-SNAPSHOT", "pkg:maven/org.apache.commons/commons-dbcp2@2.14.0" ]
+    "dependsOn" : [ "pkg:maven/com.databricks/databricks-jdbc@3.4.6", "pkg:maven/org.apache.camel/camel-jackson3@4.24.0-SNAPSHOT", "pkg:maven/org.apache.camel/camel-kamelet@4.24.0-SNAPSHOT", "pkg:maven/org.apache.camel/camel-sql@4.24.0-SNAPSHOT", "pkg:maven/org.apache.commons/commons-dbcp2@2.14.0" ]
   }, {
     "ref" : "kamelet:databricks-source",
-    "dependsOn" : [ "pkg:maven/com.databricks/databricks-jdbc@3.4.5", "pkg:maven/org.apache.camel/camel-jackson3@4.24.0-SNAPSHOT", "pkg:maven/org.apache.camel/camel-kamelet@4.24.0-SNAPSHOT", "pkg:maven/org.apache.camel/camel-sql@4.24.0-SNAPSHOT", "pkg:maven/org.apache.commons/commons-dbcp2@2.14.0" ]
+    "dependsOn" : [ "pkg:maven/com.databricks/databricks-jdbc@3.4.6", "pkg:maven/org.apache.camel/camel-jackson3@4.24.0-SNAPSHOT", "pkg:maven/org.apache.camel/camel-kamelet@4.24.0-SNAPSHOT", "pkg:maven/org.apache.camel/camel-sql@4.24.0-SNAPSHOT", "pkg:maven/org.apache.commons/commons-dbcp2@2.14.0" ]
   }, {
     "ref" : "kamelet:debezium-mysql-source",
     "dependsOn" : [ "pkg:maven/org.apache.camel/camel-debezium-mysql@4.24.0-SNAPSHOT", "pkg:maven/org.apache.camel/camel-jackson3@4.24.0-SNAPSHOT", "pkg:maven/org.apache.camel/camel-kamelet@4.24.0-SNAPSHOT" ]
@@ -3140,10 +3140,10 @@
     "dependsOn" : [ "pkg:maven/org.apache.camel/camel-crypto-pgp@4.24.0-SNAPSHOT", "pkg:maven/org.apache.camel/camel-kamelet@4.24.0-SNAPSHOT" ]
   }, {
     "ref" : "kamelet:postgresql-sink",
-    "dependsOn" : [ "pkg:maven/org.apache.camel/camel-jackson3@4.24.0-SNAPSHOT", "pkg:maven/org.apache.camel/camel-kamelet@4.24.0-SNAPSHOT", "pkg:maven/org.apache.camel/camel-sql@4.24.0-SNAPSHOT", "pkg:maven/org.apache.commons/commons-dbcp2@2.14.0", "pkg:maven/org.postgresql/postgresql@42.7.14" ]
+    "dependsOn" : [ "pkg:maven/org.apache.camel/camel-jackson3@4.24.0-SNAPSHOT", "pkg:maven/org.apache.camel/camel-kamelet@4.24.0-SNAPSHOT", "pkg:maven/org.apache.camel/camel-sql@4.24.0-SNAPSHOT", "pkg:maven/org.apache.commons/commons-dbcp2@2.14.0", "pkg:maven/org.postgresql/postgresql@42.7.15" ]
   }, {
     "ref" : "kamelet:postgresql-source",
-    "dependsOn" : [ "pkg:maven/org.apache.camel/camel-jackson3@4.24.0-SNAPSHOT", "pkg:maven/org.apache.camel/camel-kamelet@4.24.0-SNAPSHOT", "pkg:maven/org.apache.camel/camel-sql@4.24.0-SNAPSHOT", "pkg:maven/org.apache.commons/commons-dbcp2@2.14.0", "pkg:maven/org.postgresql/postgresql@42.7.14" ]
+    "dependsOn" : [ "pkg:maven/org.apache.camel/camel-jackson3@4.24.0-SNAPSHOT", "pkg:maven/org.apache.camel/camel-kamelet@4.24.0-SNAPSHOT", "pkg:maven/org.apache.camel/camel-sql@4.24.0-SNAPSHOT", "pkg:maven/org.apache.commons/commons-dbcp2@2.14.0", "pkg:maven/org.postgresql/postgresql@42.7.15" ]
   }, {
     "ref" : "kamelet:pqc-kem-action",
     "dependsOn" : [ "pkg:maven/org.apache.camel/camel-kamelet@4.24.0-SNAPSHOT", "pkg:maven/org.apache.camel/camel-pqc@4.24.0-SNAPSHOT" ]
@@ -3340,7 +3340,7 @@
     "ref" : "pkg:maven/com.amazon.redshift/redshift-jdbc42@2.3.0",
     "dependsOn" : [ ]
   }, {
-    "ref" : "pkg:maven/com.databricks/databricks-jdbc@3.4.5",
+    "ref" : "pkg:maven/com.databricks/databricks-jdbc@3.4.6",
     "dependsOn" : [ ]
   }, {
     "ref" : "pkg:maven/net.snowflake/snowflake-jdbc@4.4.1",
@@ -3712,7 +3712,7 @@
     "ref" : "pkg:maven/org.messaginghub/pooled-jms@3.2.6",
     "dependsOn" : [ ]
   }, {
-    "ref" : "pkg:maven/org.postgresql/postgresql@42.7.14",
+    "ref" : "pkg:maven/org.postgresql/postgresql@42.7.15",
     "dependsOn" : [ ]
   }, {
     "ref" : "pkg:maven/tools.jackson.datatype/jackson-datatype-joda@3.2.4",
