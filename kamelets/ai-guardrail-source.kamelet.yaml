@@ -1,0 +1,110 @@
+# ---------------------------------------------------------------------------
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ---------------------------------------------------------------------------
+apiVersion: camel.apache.org/v1
+kind: Kamelet
+metadata:
+  name: ai-guardrail-source
+  annotations:
+    camel.apache.org/kamelet.support.level: "Preview"
+    camel.apache.org/catalog.version: "4.25.0-SNAPSHOT"
+    camel.apache.org/kamelet.icon: "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iMzAiIGZpbGw9IiMxZjZmZWIiLz48cGF0aCBkPSJNNDEuNSAxNC41YTEwIDEwIDAgMCAwLTEyLjMgMTIuNkwxNS42IDQwLjdhNCA0IDAgMCAwIDUuNyA1LjdsMTMuNi0xMy42YTEwIDEwIDAgMCAwIDEyLjYtMTIuM2wtNiA2LTUuMi0xLjQtMS40LTUuMnoiIGZpbGw9IiNmZmYiLz48Y2lyY2xlIGN4PSIxOC41IiBjeT0iNDMuNSIgcj0iMS42IiBmaWxsPSIjMWY2ZmViIi8+PC9zdmc+Cg=="
+    camel.apache.org/provider: "Apache Software Foundation"
+    camel.apache.org/kamelet.group: "AI Guardrail"
+    camel.apache.org/kamelet.namespace: "AI"
+  labels:
+    camel.apache.org/kamelet.type: "source"
+spec:
+  definition:
+    title: "AI Guardrail Source"
+    description: |-
+      Checks the text an AI agent receives from the user, or the answer of the model, with the steps that follow it, which let the text pass, rewrite it or reject it.
+
+      Use it to keep text you do not want away from the model or the user, such as rejecting a message with a social security number, or masking an e-mail address in an answer. In a route (YAML), the steps after `from: kamelet:ai-guardrail-source` are the guardrail: they run for each text an AI agent receives from the user (`type: input`) or answers (`type: output`). To wire it, set `guardrailTags` of a `langchain4j-agent` endpoint to one of its tags; the agent runs the guardrails of its tags, by `order` and then by name. In Java, `CamelRouteInputGuardrail` and `CamelRouteOutputGuardrail` of `camel-langchain4j-core` run the guardrails of their tags (add `camel-ai-guardrail` next to it).
+
+      Output: the body is the text to check. The rest comes as properties, not headers: `CamelAiGuardrailType` (`input` or `output`), `CamelAiGuardrailName` (the name of the guardrail), `CamelAiGuardrailMemoryId` (the id of the conversation memory, when there is one), `CamelAiGuardrailUserMessage` (the user message the model answered, `output` only) and `CamelAiGuardrailInvocationParameters` (the parameters of the call, a map). Each text runs on a message of its own, with no header of the caller. The flow answers with the header `CamelAiGuardrailOutcome`: `success` lets the text pass, `rewrite` replaces it with the body, `failure` rejects it with the message in the header `CamelAiGuardrailMessage` and lets the next guardrails of the same tags run, to collect their messages, and `fatal` rejects it and no other guardrail runs. Set the outcome explicitly: without the header the text is rejected as `fatal`, unless `implicitSuccess` is `true`, when it passes unless the flow failed (a caught error, an unsuccessful circuit breaker). A change of the body without `rewrite` is ignored.
+
+      Good to know: a guardrail fails closed, so the text is rejected as `fatal` on an error in the flow, also one handled by the error handler (`onException` with `handled(true)`, dead letter channel), on a flow that takes longer than `guardrailTimeout`, on an absent (unless `implicitSuccess` is `true`), blank or unknown outcome, and on a message marked rollback only, whatever its outcome. An error caught with `doTry`/`doCatch` uses the outcome the flow sets after it (`fatal` if none). A flow that retries a call must end with an explicit `success`, set only after it checked the answer; set the outcome as the last step. The text is untrusted user input: never take an identity from it, use the invocation parameters set by the caller. The flow must be running: while its route is stopped or suspended, every text of its tags is rejected at once (`fatal`). With `guardrailTags`, an agent checks only the types its tags have guardrails of. A tag with no guardrail at all, or one that lost its last guardrail of a type, is rejected. `CamelRouteInputGuardrail` and `CamelRouteOutputGuardrail` reject a tag with no guardrail of their type. A guardrail is never offered to the model as a tool.
+    required:
+      - name
+      - type
+      - tags
+    type: object
+    properties:
+      name:
+        title: Name
+        description: The name of the guardrail, which appears in the default message of a rejected text. Letters, digits, `_` and `-` only, at most 64 characters, such as `no-ssn`. It must be unique among the guardrails of the same tag, whatever their type.
+        type: string
+        pattern: "^[A-Za-z0-9_-]{1,64}$"
+        example: no-ssn
+      type:
+        title: Type
+        description: What the guardrail checks, `input` (the text of the user, before it reaches the model) or `output` (the answer of the model, before it reaches the user).
+        type: string
+        enum: ["input", "output"]
+        example: input
+      tags:
+        title: Tags
+        description: One or more tags, separated by commas, such as `support`. An AI agent runs the guardrails of its tags.
+        type: string
+        pattern: "^\\s*[^,\\s]+(\\s*,\\s*[^,\\s]+)*\\s*$"
+        example: support
+      order:
+        title: Order
+        description: The guardrails of a tag run from the lowest order to the highest, and by name for the same order. Unset, the component setting applies (`0` by default).
+        type: integer
+      guardrailTimeout:
+        title: Guardrail Timeout
+        description: How long a text waits for the flow, the time it waits for a free thread included. A text that waits longer is rejected (`fatal`). A number is in milliseconds; a unit can be added, such as `30s` or `1m`. It is the `timeout` option of the `ai-guardrail` component; unset, the component setting applies (`30000` by default).
+        type: string
+        example: "30s"
+      concurrency:
+        title: Concurrency
+        description: How many texts the flow checks at the same time. Unset, the component setting applies (`4` by default).
+        type: integer
+        minimum: 1
+      implicitSuccess:
+        title: Implicit Success
+        description: Whether a text with no outcome header passes as `success`. By default (`false`) an absent outcome is rejected (`fatal`), so every branch of the flow must set `CamelAiGuardrailOutcome` explicitly. It is the `implicitSuccess` option of the `ai-guardrail` component.
+        type: boolean
+        default: false
+      queueCapacity:
+        title: Queue Capacity
+        description: How many texts may wait for a free thread. One more is rejected (`fatal`). Unset, the component setting applies (`64` by default).
+        type: integer
+        minimum: 1
+  dataTypes:
+    # No headers listed and no 'default:' on purpose: the flow gets no header of the caller, the context of the
+    # text comes as exchange properties, and a default would run a transformer on every text.
+    out:
+      headers: {}
+  dependencies:
+    - "camel:ai-guardrail"
+    - "camel:kamelet"
+  template:
+    from:
+      uri: "ai-guardrail:{{name}}"
+      parameters:
+        type: "{{type}}"
+        tags: "{{tags}}"
+        order: "{{?order}}"
+        timeout: "{{?guardrailTimeout}}"
+        concurrency: "{{?concurrency}}"
+        implicitSuccess: "{{implicitSuccess}}"
+        queueCapacity: "{{?queueCapacity}}"
+      steps:
+        - to:
+            uri: kamelet:sink
