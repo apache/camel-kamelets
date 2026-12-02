@@ -46,24 +46,30 @@ actions:
           waitFor:
             logMessage: '.*SQL Server is now ready for client connections.*'
 
-  # A table of one row with CDC, a table without CDC, and a user in the db_owner role of the database
+  # A table of one row with CDC, a table without CDC, and a user in the db_owner role of the database.
+  # Enabling CDC on the table fails while SQL Server Agent is still starting, so the script is retried, and each
+  # statement checks first whether an earlier attempt has done it already
   - createVariables:
       variables:
         - name: "db.container"
           value: "sqlserver"
         - name: "db.sql"
           value: |-
-            CREATE DATABASE testdb
+            IF DB_ID('testdb') IS NULL CREATE DATABASE testdb
             GO
             USE testdb
-            CREATE TABLE products (id INT PRIMARY KEY, name VARCHAR(100), price DECIMAL(10,2), added DATE, note VARCHAR(100));
-            INSERT INTO products VALUES (1, 'Tea', 4.50, '2026-01-01', 'not sent');
-            CREATE TABLE notes (id INT PRIMARY KEY, text VARCHAR(100));
-            CREATE LOGIN test WITH PASSWORD = 'Citrus-Test-2', CHECK_POLICY = OFF;
-            CREATE USER test FOR LOGIN test;
+            IF OBJECT_ID('dbo.products') IS NULL
+            BEGIN
+                CREATE TABLE products (id INT PRIMARY KEY, name VARCHAR(100), price DECIMAL(10,2), added DATE, note VARCHAR(100));
+                INSERT INTO products VALUES (1, 'Tea', 4.50, '2026-01-01', 'not sent');
+            END
+            IF OBJECT_ID('dbo.notes') IS NULL CREATE TABLE notes (id INT PRIMARY KEY, text VARCHAR(100));
+            IF SUSER_ID('test') IS NULL CREATE LOGIN test WITH PASSWORD = 'Citrus-Test-2', CHECK_POLICY = OFF;
+            IF USER_ID('test') IS NULL CREATE USER test FOR LOGIN test;
             ALTER ROLE db_owner ADD MEMBER test;
-            EXEC sys.sp_cdc_enable_db;
-            EXEC sys.sp_cdc_enable_table @source_schema = 'dbo', @source_name = 'products', @role_name = NULL;
+            IF (SELECT is_cdc_enabled FROM sys.databases WHERE name = 'testdb') = 0 EXEC sys.sp_cdc_enable_db;
+            IF (SELECT is_tracked_by_cdc FROM sys.tables WHERE object_id = OBJECT_ID('dbo.products')) = 0
+                EXEC sys.sp_cdc_enable_table @source_schema = 'dbo', @source_name = 'products', @role_name = NULL;
   - repeatOnError:
       until: "i > 30"
       autoSleep: 1000
