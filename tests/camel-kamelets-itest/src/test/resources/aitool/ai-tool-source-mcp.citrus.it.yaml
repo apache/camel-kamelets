@@ -175,7 +175,7 @@ actions:
           body:
             data: '@matches(''(?s).*\Q"id":5,"result":{"content":[{"type":"text","text":"Tool (get_order_status) input validation failed\E.*orderId.*\Q"isError":true}}\E.*'')@'
 
-  # allowedRoles: a caller without login is refused
+  # allowedRoles: a caller without login is refused, and the _meta of the result marks the refusal
   - http:
       client: "http://localhost:${ai.tool.port}"
       sendRequest:
@@ -196,7 +196,7 @@ actions:
           status: 200
           type: "plaintext"
           body:
-            data: '@matches(''(?s).*\Q"id":6,"result":{"content":[{"type":"text","text":"Access denied: not authorized to call tool\E.*pay_invoice.*\Q"isError":true}}\E.*'')@'
+            data: '@matches(''(?s).*\Q"id":6,"result":{"content":[{"type":"text","text":"Access denied: not authorized to call tool\E.*pay_invoice.*\Q"isError":true,"_meta":{"org.apache.camel/authorization":"denied"}}}\E.*'')@'
 
   # The tool of the tag admin is not offered
   - http:
