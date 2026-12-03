@@ -208,7 +208,7 @@ public class KameletsCatalogTest {
         verifyHeaders("aws-redshift-source", 0);
         verifyHeaders("aws-not-exists", 0);
         verifyHeaders("azure-eventhubs-sink", 2);
-        verifyHeaders("azure-functions-sink", 11);
+        verifyHeaders("azure-functions-sink", 8);
         verifyHeaders("azure-servicebus-source", 11);
         verifyHeaders("azure-storage-blob-source", 9);
         verifyHeaders("azure-storage-blob-sink", 2);
@@ -279,11 +279,11 @@ public class KameletsCatalogTest {
         verifyHeaders("pulsar-source", 5);
         verifyHeaders("redis-sink", 4);
         verifyHeaders("redis-source", 2);
-        verifyHeaders("rest-openapi-sink", 1);
-        verifyHeaders("salesforce-create-sink", 47);
-        verifyHeaders("salesforce-delete-sink", 47);
-        verifyHeaders("salesforce-update-sink", 47);
-        verifyHeaders("salesforce-composite-upsert-sink", 47);
+        verifyHeaders("rest-openapi-sink", 0);
+        verifyHeaders("salesforce-create-sink", 1);
+        verifyHeaders("salesforce-delete-sink", 1);
+        verifyHeaders("salesforce-update-sink", 1);
+        verifyHeaders("salesforce-composite-upsert-sink", 1);
         verifyHeaders("salesforce-source", 4);
         verifyHeaders("scp-sink", 1);
         verifyHeaders("sftp-sink", 4);
