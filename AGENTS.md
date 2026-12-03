@@ -8,8 +8,8 @@ The Apache Camel Kamelet Catalog is the default catalog of reusable Camel route
 templates ("Kamelets"), distributed as Kubernetes-style YAML and consumed by
 Camel, Camel K, Camel Quarkus and Camel Spring Boot.
 
-- Version: 4.24.0-SNAPSHOT
-- Camel: 4.24.0-SNAPSHOT
+- Version: 4.25.0-SNAPSHOT
+- Camel: 4.25.0-SNAPSHOT
 - Java: 21+
 - Build: Maven (`mvn verify`); Go is required for the `crds/` generator
 - Issue tracker: GitHub — https://github.com/apache/camel-kamelets/issues
