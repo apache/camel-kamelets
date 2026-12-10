@@ -35,7 +35,7 @@ def sqlPassword = 'Kamelets_Test_2026'
 
 def network = Network.newNetwork()
 
-def sqlServer = new GenericContainer(DockerImageName.parse('mcr.microsoft.com/mssql/server:2022-CU28-ubuntu-22.04'))
+def sqlServer = new GenericContainer(DockerImageName.parse('mcr.microsoft.com/mssql/server:2022-CU28-GDR1-ubuntu-22.04'))
         .withNetwork(network)
         .withNetworkAliases('sqlserver')
         .withEnv('ACCEPT_EULA', 'Y')
