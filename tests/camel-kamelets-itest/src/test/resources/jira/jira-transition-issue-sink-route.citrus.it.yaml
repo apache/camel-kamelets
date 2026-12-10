@@ -135,7 +135,7 @@ actions:
       server: "jiraServer"
       receiveRequest:
         POST:
-          path: "/rest/api/latest/issue/${jira.issue.id}/transitions"
+          path: "/rest/api/latest/issue/${jira.issue.key}/transitions"
           headers:
             - name: Authorization
               value: "Basic citrus:encodeBase64(${jira.username}:${jira.password})"
@@ -154,7 +154,7 @@ actions:
       server: "jiraServer"
       receiveRequest:
         POST:
-          path: "/rest/api/latest/issue/${jira.issue.id}/comment"
+          path: "/rest/api/latest/issue/${jira.issue.key}/comment"
           headers:
             - name: Authorization
               value: "Basic citrus:encodeBase64(${jira.username}:${jira.password})"

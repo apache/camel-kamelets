@@ -25,6 +25,8 @@
         ssl: "{{mongodb.ssl}}"
         sslValidationEnabled: "{{mongodb.sslValidationEnabled}}"
         persistentTailTracking: false
+        # a tailable consumer needs an increasing field to go on reading from: the ObjectId _id grows with each insert
+        tailTrackIncreasingField: _id
         # a replica set with one member has no secondary, so the Kamelet reads from the primary;
         readPreference: SECONDARY_PREFERRED
       steps:
