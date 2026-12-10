@@ -40,7 +40,7 @@ spec:
 
       Output: the body afterwards is the description, as text, and the `Content-Type` header is `text/plain`.
 
-      Good to know: a message with a body always replaces the description, even when it also has the `ce-issueDescription` header. An issue type or a priority whose name Jira does not know is ignored. A message without `ce-issueKey` fails. Log in either with `username` and `password`, or with `personal-token`. Headers that start with `CamelJira` are removed from the message first, so they cannot change what the Kamelet does.
+      Good to know: a message with a body always replaces the description, even when it also has the `ce-issueDescription` header. An issue type or a priority whose name Jira does not know is ignored. A message without `ce-issueKey` fails. Log in either with `username` and `password`, or with `personal-token`. Headers that start with `CamelJira` are removed from the message first, so they cannot change what the Kamelet does. A `ce-issueKey` that is not an issue key such as `SHOP-42` or a numeric issue ID is not used, so the message fails as if it had none.
 
     required:
       - jiraUrl
@@ -126,7 +126,7 @@ spec:
             when:
               - expression:
                   simple:
-                    expression: "${header[ce-issueKey]}"
+                    expression: "${header[ce-issueKey]} regex '[A-Za-z][A-Za-z0-9_]*-[0-9]+|[0-9]+'"
                 steps:
                   - setHeader:
                       name: CamelJiraIssueKey

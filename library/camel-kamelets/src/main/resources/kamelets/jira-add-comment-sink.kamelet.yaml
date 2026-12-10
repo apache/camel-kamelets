@@ -40,7 +40,7 @@ spec:
 
       Output: the body afterwards is the text of the comment, as text, and the `Content-Type` header is `text/plain`.
 
-      Good to know: a message without `ce-issueKey`, or for an issue that does not exist or that the user cannot see, fails. The comment is written in the name of the account the Kamelet logs in with. Log in either with `username` and `password`, or with `personal-token`. Headers that start with `CamelJira` are removed from the message first, so they cannot change what the Kamelet does.
+      Good to know: a message without `ce-issueKey`, or for an issue that does not exist or that the user cannot see, fails. The comment is written in the name of the account the Kamelet logs in with. Log in either with `username` and `password`, or with `personal-token`. Headers that start with `CamelJira` are removed from the message first, so they cannot change what the Kamelet does. A `ce-issueKey` that is not an issue key such as `SHOP-42` or a numeric issue ID is not used, so the message fails as if it had none.
 
     required:
       - jiraUrl
@@ -102,7 +102,7 @@ spec:
             when:
               - expression:
                   simple:
-                    expression: "${header[ce-issueKey]}"
+                    expression: "${header[ce-issueKey]} regex '[A-Za-z][A-Za-z0-9_]*-[0-9]+|[0-9]+'"
                 steps:
                   - setHeader:
                       name: CamelJiraIssueKey
