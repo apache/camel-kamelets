@@ -1,0 +1,78 @@
+# ---------------------------------------------------------------------------
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ---------------------------------------------------------------------------
+
+# An agent with the guardrail tag "support" (the model is the Citrus server, as an OpenAI API), and the input
+# guardrail "no-ssn" of that tag, made with the ai-guardrail-source Kamelet. The text to ask is {{guardrail.text}}.
+- route:
+    id: "ask-agent"
+    # starts last, after the guardrail route: until then the agent would fail closed (tag with no guardrail)
+    startupOrder: 2000
+    from:
+      uri: "timer:ask"
+      parameters:
+        repeatCount: 1
+      steps:
+        - onException:
+            exception:
+              - "java.lang.Exception"
+            handled:
+              constant: true
+            steps:
+              - setBody:
+                  simple: "rejected: ${exception.message}"
+              - to:
+                  uri: "{{guardrail.server.url}}/result"
+        - setBody:
+            constant: "{{guardrail.text}}"
+        - to:
+            uri: "langchain4j-agent:support-agent"
+            parameters:
+              provider: "openai"
+              baseUrl: "{{guardrail.server.url}}/v1"
+              apiKey: "sk-test-citrus"
+              modelName: "gpt-4.1-mini"
+              guardrailTags: "support"
+        - setBody:
+            simple: "answered: ${body}"
+        - to:
+            uri: "{{guardrail.server.url}}/result"
+
+- route:
+    id: "no-ssn"
+    from:
+      uri: "kamelet:ai-guardrail-source"
+      parameters:
+        name: "no-ssn"
+        type: "input"
+        tags: "support"
+      steps:
+        - choice:
+            when:
+              - expression:
+                  simple: "${body} regex '.*\\d{3}-\\d{2}-\\d{4}.*'"
+                steps:
+                  - setHeader:
+                      name: "CamelAiGuardrailOutcome"
+                      constant: "failure"
+                  - setHeader:
+                      name: "CamelAiGuardrailMessage"
+                      constant: "SSN is not allowed"
+            otherwise:
+              steps:
+                - setHeader:
+                    name: "CamelAiGuardrailOutcome"
+                    constant: "success"
