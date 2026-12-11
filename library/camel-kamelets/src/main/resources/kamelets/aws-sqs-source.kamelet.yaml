@@ -164,7 +164,7 @@ spec:
         minimum: "0"
       messageAttributeNames:
         title: Message Attribute Names
-        description: "The message attributes to read: `All`, or a comma-separated list of names, such as `customer,priority`. A name that ends in `.*`, such as `trace.*`, reads the attributes whose names start with `trace.`. Each attribute that is read becomes a header of the same name: a String attribute as text, a Number attribute as text, or as a number when its type has a label such as `Number.int`, and a Binary attribute as bytes (an AWS SDK `SdkBytes`). A message attribute whose name starts with `Camel` is not made a header. When it is not set, no message attribute is read."
+        description: "The message attributes to read: `All`, or a comma-separated list of names, such as `customer,priority`. A name that ends in `+.*+`, such as `trace.*`, reads the attributes whose names start with `trace.`. Each attribute that is read becomes a header of the same name: a String attribute as text, a Number attribute as text, or as a number when its type has a label such as `Number.int`, and a Binary attribute as bytes (an AWS SDK `SdkBytes`). A message attribute whose name starts with `Camel` is not made a header. When it is not set, no message attribute is read."
         example: All
         type: string
       attributeNames:

@@ -137,7 +137,7 @@ first is the security-relevant product.
 |===
 | Family | What it is | In this model?
 
-| Kamelet YAML catalog (`kamelets/*.kamelet.yaml`, shipped via the
+| Kamelet YAML catalog (`+kamelets/*.kamelet.yaml+`, shipped via the
   `camel-kamelets` resource bundle)
 | ~250 PMC-reviewed Camel route templates. The product. All template-level
   security posture lives here.
@@ -171,7 +171,7 @@ first is the security-relevant product.
 | No - unsupported / build / examples
 
 | The Kamelet execution runtime: the `kamelet:` component, `{\{property}}`
-  placeholder binding, and `org.apache.camel.kamelets.utils.*`
+  placeholder binding, and `+org.apache.camel.kamelets.utils.*+`
 | *Lives in `apache/camel` core, not in this repository* (the
   `camel-kamelets-utils` module was removed here and folded into core).
 | No - governed by the Camel Security Model
@@ -295,8 +295,8 @@ such, with a reference to this page.
   (`velocity-template-action`, `jslt-action`, `freemarker-template-action`,
   `mvel-template-action`, `mustache-template-action`, `xj-template-action`,
   `string-template-action`) and SQL/NoSQL/GraphQL
-  Kamelets (`postgresql-*`, `mysql-*`, `mariadb-*`, `sqlserver-*`,
-  `oracle-database-*`, `cassandra-*`, `mongodb-*`, `snowflake-*`,
+  Kamelets (`+postgresql-*+`, `+mysql-*+`, `+mariadb-*+`, `+sqlserver-*+`,
+  `+oracle-database-*+`, `+cassandra-*+`, `+mongodb-*+`, `snowflake-*`,
   `graphql-sink`, ...) evaluate or build their template/query from an
   operator-bound property. Wiring an untrusted source into that property is
   route-author error, exactly as in the Camel model.
@@ -382,7 +382,7 @@ Single highest-value note for an integrator:
   not neutralise hostile content.
 * *A `pattern:` regex looks like input security; it is operator-typo
   containment.* It restricts scheme/shape, not trust.
-* *`*-secured-*` in a Kamelet name means "auth options exist", not "auth is on
+* *`+*-secured-*+` in a Kamelet name means "auth options exist", not "auth is on
   by default".* The operator must configure them.
 * *`kamelet.verified=true` looks like a security seal; it is a test marker.*
 
@@ -397,7 +397,7 @@ For these assumptions to hold, the route author and operator must:
 * *Bind every property from trusted configuration* - never bind
   `{\{template}}` / `{\{query}}` / `{\{expression}}` / `{\{url}}` /
   `{\{executable}}` / credentials / file paths from untrusted message data.
-* *Strip `Camel*` headers from untrusted producers* before a sink Kamelet, even
+* *Strip `+Camel*+` headers from untrusted producers* before a sink Kamelet, even
   though many templates also do this for the dispatch headers they know:
 +
 [source,yaml]

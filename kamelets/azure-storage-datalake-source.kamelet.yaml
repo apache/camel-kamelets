@@ -117,7 +117,7 @@ spec:
         type: boolean
       regex:
         title: File Name Pattern
-        description: A regular expression that the path of a file, from the top of the file system, must match as a whole to be read, such as `.*\.csv` for all CSV files, or `exports/.*\.csv`. It is case-sensitive. When it is not set, all files are read.
+        description: A regular expression that the path of a file, from the top of the file system, must match as a whole to be read, such as `+.*\.csv+` for all CSV files, or `+exports/.*\.csv+`. It is case-sensitive. When it is not set, all files are read.
         type: string
         example: ".*\\.csv"
       fileName:
