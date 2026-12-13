@@ -40,14 +40,14 @@ spec:
 
       Output: the same body, without the headers that match `pattern`. The headers that match `excludePattern` are kept.
 
-      Good to know: a pattern is compared with each header name first as an exact name, then as a wildcard when it ends with `*` (`x-*` matches every name that starts with `x-`), and then as a Java regular expression, such as `x-(one|two)`. None of these comparisons is case-sensitive.
+      Good to know: a pattern is compared with each header name first as an exact name, then as a wildcard when it ends with `+*+` (`+x-*+` matches every name that starts with `x-`), and then as a Java regular expression, such as `x-(one|two)`. None of these comparisons is case-sensitive.
     required:
       - pattern
     type: object
     properties:
       pattern:
         title: Header Pattern
-        description: "The headers to remove: an exact header name, a text that ends with `*` to match every name that starts with the text before it, or a regular expression. Upper and lower case do not matter."
+        description: "The headers to remove: an exact header name, a text that ends with `+*+` to match every name that starts with the text before it, or a regular expression. Upper and lower case do not matter."
         type: string
         example: "Camel*"
       excludePattern:

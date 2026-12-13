@@ -97,12 +97,12 @@ spec:
         example: 100
       include:
         title: Include
-        description: A regular expression that the name of a file must match, as a whole and ignoring case, to be read, such as `.*\.(csv|txt)`. It is matched against the name of the file without its directory. When it is not set, all files are read.
+        description: A regular expression that the name of a file must match, as a whole and ignoring case, to be read, such as `+.*\.(csv|txt)+`. It is matched against the name of the file without its directory. When it is not set, all files are read.
         type: string
         example: ".*\\.csv"
       antInclude:
         title: Ant Include
-        description: Wildcard patterns, separated by commas, that the path of a file below `directoryName` must match to be read, such as `**/*.csv`. `*` matches any part of a name, and `**` any number of directories. When it is not set, all files are read.
+        description: Wildcard patterns, separated by commas, that the path of a file below `directoryName` must match to be read, such as `+**/*.csv+`. `+*+` matches any part of a name, and `+**+` any number of directories. When it is not set, all files are read.
         type: string
         example: "**/*.csv"
       move:

@@ -115,7 +115,7 @@ spec:
         example: "in/"
       regex:
         title: Blob Name Pattern
-        description: "Reads only the blobs whose whole name, with its virtual folder path, matches this Java regular expression, such as `.*\\.csv` for the CSV files in any folder, or `in/[^/]*\\.csv` for those directly in the folder `in`. It must match the whole name: `csv` alone matches no blob. When it is set, `prefix` is ignored, and the names of all the blobs of the container are listed on each poll and then filtered."
+        description: "Reads only the blobs whose whole name, with its virtual folder path, matches this Java regular expression, such as `+.*\\.csv+` for the CSV files in any folder, or `+in/[^/]*\\.csv+` for those directly in the folder `in`. It must match the whole name: `csv` alone matches no blob. When it is set, `prefix` is ignored, and the names of all the blobs of the container are listed on each poll and then filtered."
         type: string
         example: ".*\\.csv"
       moveAfterRead:

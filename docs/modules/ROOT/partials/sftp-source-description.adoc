@@ -20,9 +20,9 @@ The SFTP Source Kamelet supports the following configurations:
 - **Delete**: Delete files after successful processing (default: false). When false, and **Move** is not set, files are left on the server; with **Idempotent**, they are skipped while the integration runs but read again after a restart
 - **Move**: Where to move each file on the server after it has been read, such as `.done`, so that it is not read again, also after a restart (not set by default). It cannot be combined with **Delete**
 - **Move Failed**: Where to move a file on the server when it could not be handed on, such as `.error` (not set by default). When not set, a file that fails is read again at every poll
-- **Include Files**: A regular expression that the name of a file must match to be read, such as `.*\.csv`; upper and lower case count as the same (not set by default)
+- **Include Files**: A regular expression that the name of a file must match to be read, such as `+.*\.csv+`; upper and lower case count as the same (not set by default)
 - **Exclude Files**: A regular expression for the names of the files not to read; it wins over **Include Files** and **Include Files (Wildcards)** (not set by default)
-- **Include Files (Wildcards)**: Wildcard patterns for the path below the directory, such as `*.csv` or `**/*.csv`; upper and lower case differ (not set by default)
+- **Include Files (Wildcards)**: Wildcard patterns for the path below the directory, such as `+*.csv+` or `**/*.csv`; upper and lower case differ (not set by default)
 - **Move Before Read**: Where to move each file before it is read, such as `.inprogress` (not set by default)
 - **Wait Until Written**: `changed` reads a file only once it has stopped changing, `rename` once it can be renamed (default: none)
 - **Minimum File Age**: With `changed`, how old a file must be before it is read, in milliseconds (not set by default)

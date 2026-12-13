@@ -122,17 +122,17 @@ spec:
         example: ".error"
       include:
         title: Include Files
-        description: A regular expression that the name of a file must match to be read, such as `.*\.csv` for the CSV files. The whole name must match, upper and lower case count as the same, and only the name is matched, not its directory. The other files stay on the server. When it is not set, all the files are read.
+        description: A regular expression that the name of a file must match to be read, such as `+.*\.csv+` for the CSV files. The whole name must match, upper and lower case count as the same, and only the name is matched, not its directory. The other files stay on the server. When it is not set, all the files are read.
         type: string
         example: '.*\.csv'
       exclude:
         title: Exclude Files
-        description: A regular expression for the names of the files not to read, such as `.*\.(tmp|part)`. The whole name must match, upper and lower case count as the same, and only the name is matched, not its directory. A file it matches is not read, even when `include` or `antInclude` matches it too.
+        description: A regular expression for the names of the files not to read, such as `+.*\.(tmp|part)+`. The whole name must match, upper and lower case count as the same, and only the name is matched, not its directory. A file it matches is not read, even when `include` or `antInclude` matches it too.
         type: string
         example: '.*\.(tmp|part)'
       antInclude:
         title: Include Files (Wildcards)
-        description: Wildcard patterns, separated by commas, that the path of a file must match to be read, such as `*.csv,*.xml`. The path is relative to `directoryName`, such as `2026/orders.csv` when `recursive` is true. `*` matches any part of a name and `**` any number of directories, so `*.csv` matches the CSV files in `directoryName` only, and `**/*.csv` those in the subdirectories too. Upper and lower case differ. When it is not set, all the files are read.
+        description: Wildcard patterns, separated by commas, that the path of a file must match to be read, such as `+*.csv,*.xml+`. The path is relative to `directoryName`, such as `2026/orders.csv` when `recursive` is true. `+*+` matches any part of a name and `+**+` any number of directories, so `+*.csv+` matches the CSV files in `directoryName` only, and `+**/*.csv+` those in the subdirectories too. Upper and lower case differ. When it is not set, all the files are read.
         type: string
         example: '**/*.csv'
       preMove:

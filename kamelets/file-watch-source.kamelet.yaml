@@ -57,7 +57,7 @@ spec:
         example: CREATE
       antInclude:
         title: Include Files (Wildcards)
-        description: "A wildcard pattern that the path of a file must match for its changes to be sent, such as `**/*.csv`. The path is relative to `filePath`, such as `2026/orders.csv`. `*` matches any part of a name, and `**` any number of directories: `*.csv` matches the CSV files in `filePath` only, and `**/*.csv` those in the subdirectories too. Upper and lower case differ. When it is not set, the changes of all the files are sent."
+        description: "A wildcard pattern that the path of a file must match for its changes to be sent, such as `+**/*.csv+`. The path is relative to `filePath`, such as `2026/orders.csv`. `+*+` matches any part of a name, and `+**+` any number of directories: `+*.csv+` matches the CSV files in `filePath` only, and `+**/*.csv+` those in the subdirectories too. Upper and lower case differ. When it is not set, the changes of all the files are sent."
         type: string
         example: "**/*.csv"
       recursive:

@@ -93,7 +93,7 @@ This example monitors for file creation and deletion events in the documents dir
 ----
 
 This sends a message for each new CSV file in `/data/incoming` and its subdirectories, and for no other file or
-directory. The pattern matches the path below `filePath`, such as `2026/orders.csv`: `*` matches any part of a name and
-`**` any number of directories, so `*.csv` alone matches only the files directly in `/data/incoming`. Upper and lower
+directory. The pattern matches the path below `filePath`, such as `2026/orders.csv`: `+*+` matches any part of a name and
+`+**+` any number of directories, so `*.csv` alone matches only the files directly in `/data/incoming`. Upper and lower
 case differ. With `recursive: false`, only the changes directly in `filePath` are sent, which includes a new
 subdirectory itself but not the files in it.
