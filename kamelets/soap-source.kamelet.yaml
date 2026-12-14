@@ -38,7 +38,7 @@ spec:
 
       Output: the body is the content of the SOAP Body of the request as XML text: the request element of the operation, such as `<getOrder xmlns="http://example.com/orders"><orderId>7</orderId></getOrder>`. The header `CamelCxfOperationName` is the name of the operation, such as `getOrder`, and `CamelCxfOperationNamespace` its namespace. The HTTP headers of the request, such as `User-Agent`, are headers too. With `bodyFormat` `json`, the body is JSON text instead, with the fields of the request element, such as `{"orderId": "7"}`: each value has the JSON type of its XML schema type, such as a number or `true`, and an element that can repeat is always an array, also with one item.
 
-      The reply of the route, as XML text, is the content of the SOAP Body of the response: the response element of the operation, such as `<getOrderResponse xmlns="http://example.com/orders">...</getOrderResponse>`. To answer with a SOAP fault, the route sets the header `SoapFault` to the text of the fault, and `SoapFaultCode` to `Client` when the request was wrong (`Sender` with SOAP 1.2; otherwise the code is `Server`, or `Receiver`); the body, if any, is the content of the detail of the fault as XML text, such as the fault element the WSDL declares. This is what `soap-action` gives with `faultAsBody`, so a fault of a called service can be passed on. The route can also reply with the SOAP fault itself, as XML text, such as `<soap:Fault xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><faultcode>soap:Client</faultcode><faultstring>No such order</faultstring></soap:Fault>`, or a `Fault` of SOAP 1.2: the client gets it as a SOAP fault, with its code, text and detail. With `bodyFormat` `json`, the reply is JSON text with the fields of the response element of the operation, as the WSDL names it, such as `{"order": {"orderId": "7", "item": [{"sku": "A-1", "quantity": 2}]}}`: it is written in the order and with the namespaces of the schema, and a field that the schema does not have fails the call, unless `ignoreUnknownFields` is true. The detail of a fault is XML text also then. When the route fails, the client gets a SOAP fault with the text `Exchange processing failed`, which does not say why. The headers of the reply are not sent back to the client.
+      The reply of the route, as XML text, is the content of the SOAP Body of the response: the response element of the operation, such as `<getOrderResponse xmlns="http://example.com/orders">...</getOrderResponse>`. To answer with a SOAP fault, the route sets the header `SoapFault` to the text of the fault, and `SoapFaultCode` to `Client` when the request was wrong (`Sender` with SOAP 1.2; otherwise the code is `Server`, or `Receiver`); the body, if any, is the content of the detail of the fault as XML text, such as the fault element the WSDL declares. This is what `soap-action` gives with `faultAsBody`, so a fault of a called service can be passed on. A body that is not XML, such as the JSON error of a REST service, is sent escaped, as text in the detail, and a WARN in the log names the fault element that the WSDL declares for the operation. The route can also reply with the SOAP fault itself, as XML text, such as `<soap:Fault xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><faultcode>soap:Client</faultcode><faultstring>No such order</faultstring></soap:Fault>`, or a `Fault` of SOAP 1.2: the client gets it as a SOAP fault, with its code, text and detail. With `bodyFormat` `json`, the reply is JSON text with the fields of the response element of the operation, as the WSDL names it, such as `{"order": {"orderId": "7", "item": [{"sku": "A-1", "quantity": 2}]}}`: it is written in the order and with the namespaces of the schema, and a field that the schema does not have fails the call, unless `ignoreUnknownFields` is true. The detail of a fault is XML text also then. When the route fails, the client gets a SOAP fault with the text `Exchange processing failed`, which does not say why. The headers of the reply are not sent back to the client.
 
       Good to know: the service is served at `path` on the HTTP server of the integration, under `/services` (such as `http://localhost:8080/services/orders` with Camel JBang), and its WSDL at the same URL followed by `?wsdl`, with SOAP 1.1 or 1.2 as the WSDL says. The port, TLS and the network interface are the settings of that server (`camel.server.*`), which REST and health checks share. A request or a reply that does not match the XML schema of the WSDL is refused with a SOAP fault, unless `schemaValidation` is false, and so is a request for an operation the WSDL does not have, and a request with a DOCTYPE. There is no login unless `wsSecurityUsername` and `wsSecurityPassword` are set, which require a WS-Security UsernameToken in each request (Camel JBang downloads the jar `org.apache.cxf:cxf-rt-ws-security` they need, and `camel export` adds it to the project). Protect the URL with your network too. To work with JSON, set `bodyFormat` to `json`.
     required:
@@ -207,6 +207,54 @@ spec:
                   simple:
                     expression: "${variable.soapSourceFault} != null"
                 steps:
+                  # The detail of a fault is XML, such as the fault element that the WSDL declares. A body that is not
+                  # XML, such as the JSON error of a REST service the route called, is escaped and sent as text: put
+                  # in as it is, a < or & in it would make the whole SOAP response invalid XML. The WARN says what
+                  # the detail should be.
+                  - setVariable:
+                      name: soapSourceFaultDetail
+                      expression:
+                        simple:
+                          expression: "${bodyAs(String)}"
+                  - choice:
+                      when:
+                        - expression:
+                            simple:
+                              expression: "${variable.soapSourceFaultDetail} != null && ${trim(${variable.soapSourceFaultDetail})} != '' && ${trim(${variable.soapSourceFaultDetail})} !startsWith '<'"
+                          steps:
+                            - setVariable:
+                                name: soapSourceFaultDetail
+                                expression:
+                                  simple:
+                                    expression: "${escape(xml, ${variable.soapSourceFaultDetail})}"
+                            # The WARN shows the fault element of the operation when the WSDL declares one, as XML to
+                            # copy, from the model of the operation that CXF has for the call.
+                            - setVariable:
+                                name: soapSourceFaults
+                                expression:
+                                  simple:
+                                    expression: "${exchangeProperty[org.apache.cxf.service.model.BindingOperationInfo]?.operationInfo.faults}"
+                            - choice:
+                                when:
+                                  - expression:
+                                      simple:
+                                        expression: "${variable.soapSourceFaults?.size()} == 1"
+                                    steps:
+                                      - log:
+                                          loggingLevel: WARN
+                                          message: "The body is not XML, so it is sent as text in the detail of the fault: set the body to the fault element that the WSDL declares for the operation ${exchangeProperty[org.apache.cxf.service.model.BindingOperationInfo].name.localPart}, such as <${variable.soapSourceFaults[0].firstMessagePart.elementQName.localPart} xmlns=\"${variable.soapSourceFaults[0].firstMessagePart.elementQName.namespaceURI}\">...</${variable.soapSourceFaults[0].firstMessagePart.elementQName.localPart}>"
+                                  - expression:
+                                      simple:
+                                        expression: "${variable.soapSourceFaults?.size()} > 1"
+                                    steps:
+                                      - log:
+                                          loggingLevel: WARN
+                                          message: "The body is not XML, so it is sent as text in the detail of the fault: set the body to a fault element that the WSDL declares for the operation ${exchangeProperty[org.apache.cxf.service.model.BindingOperationInfo].name.localPart}, such as <${variable.soapSourceFaults[0].firstMessagePart.elementQName.localPart} xmlns=\"${variable.soapSourceFaults[0].firstMessagePart.elementQName.namespaceURI}\">...</${variable.soapSourceFaults[0].firstMessagePart.elementQName.localPart}>"
+                                otherwise:
+                                  steps:
+                                    - log:
+                                        loggingLevel: WARN
+                                        message: "The body is not XML, so it is sent as text in the detail of the fault: set the body to XML, such as the fault element that the WSDL declares for the operation"
                   - choice:
                       when:
                         - expression:
@@ -216,11 +264,11 @@ spec:
                             - setBody:
                                 expression:
                                   simple:
-                                    expression: "<env:Fault xmlns:env=\"http://www.w3.org/2003/05/soap-envelope\"><env:Code><env:Value>env:${variable.soapSourceFaultCode == 'Client' ? 'Sender' : 'Receiver'}</env:Value></env:Code><env:Reason><env:Text xml:lang=\"en\">${escape(xml, ${variable.soapSourceFault})}</env:Text></env:Reason><env:Detail>${body}</env:Detail></env:Fault>"
+                                    expression: "<env:Fault xmlns:env=\"http://www.w3.org/2003/05/soap-envelope\"><env:Code><env:Value>env:${variable.soapSourceFaultCode == 'Client' ? 'Sender' : 'Receiver'}</env:Value></env:Code><env:Reason><env:Text xml:lang=\"en\">${escape(xml, ${variable.soapSourceFault})}</env:Text></env:Reason><env:Detail>${variable.soapSourceFaultDetail}</env:Detail></env:Fault>"
                       otherwise:
                         steps:
                           - setBody:
                               expression:
                                 simple:
-                                  expression: "<soap:Fault xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><faultcode>soap:${variable.soapSourceFaultCode == 'Client' ? 'Client' : 'Server'}</faultcode><faultstring>${escape(xml, ${variable.soapSourceFault})}</faultstring><detail>${body}</detail></soap:Fault>"
+                                  expression: "<soap:Fault xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\"><faultcode>soap:${variable.soapSourceFaultCode == 'Client' ? 'Client' : 'Server'}</faultcode><faultstring>${escape(xml, ${variable.soapSourceFault})}</faultstring><detail>${variable.soapSourceFaultDetail}</detail></soap:Fault>"
                   # The consumer returns a Fault element, also as text, as a SOAP fault (CAMEL-27372).
