@@ -1251,12 +1251,12 @@
     "version" : "3.4.6",
     "purl" : "pkg:maven/com.databricks/databricks-jdbc@3.4.6"
   }, {
-    "bom-ref" : "pkg:maven/net.snowflake/snowflake-jdbc@4.4.1",
+    "bom-ref" : "pkg:maven/net.snowflake/snowflake-jdbc@4.4.2",
     "type" : "library",
     "group" : "net.snowflake",
     "name" : "snowflake-jdbc",
-    "version" : "4.4.1",
-    "purl" : "pkg:maven/net.snowflake/snowflake-jdbc@4.4.1"
+    "version" : "4.4.2",
+    "purl" : "pkg:maven/net.snowflake/snowflake-jdbc@4.4.2"
   }, {
     "bom-ref" : "pkg:maven/org.apache.activemq/activemq-client@6.4.0",
     "type" : "library",
@@ -3245,10 +3245,10 @@
     "dependsOn" : [ "pkg:maven/org.apache.camel/camel-kamelet@4.24.0", "pkg:maven/org.apache.camel/camel-snmp@4.24.0" ]
   }, {
     "ref" : "kamelet:snowflake-sink",
-    "dependsOn" : [ "pkg:maven/net.snowflake/snowflake-jdbc@4.4.1", "pkg:maven/org.apache.camel/camel-jackson3@4.24.0", "pkg:maven/org.apache.camel/camel-kamelet@4.24.0", "pkg:maven/org.apache.camel/camel-sql@4.24.0", "pkg:maven/org.apache.commons/commons-dbcp2@2.14.0" ]
+    "dependsOn" : [ "pkg:maven/net.snowflake/snowflake-jdbc@4.4.2", "pkg:maven/org.apache.camel/camel-jackson3@4.24.0", "pkg:maven/org.apache.camel/camel-kamelet@4.24.0", "pkg:maven/org.apache.camel/camel-sql@4.24.0", "pkg:maven/org.apache.commons/commons-dbcp2@2.14.0" ]
   }, {
     "ref" : "kamelet:snowflake-source",
-    "dependsOn" : [ "pkg:maven/net.snowflake/snowflake-jdbc@4.4.1", "pkg:maven/org.apache.camel/camel-jackson3@4.24.0", "pkg:maven/org.apache.camel/camel-kamelet@4.24.0", "pkg:maven/org.apache.camel/camel-sql@4.24.0", "pkg:maven/org.apache.commons/commons-dbcp2@2.14.0" ]
+    "dependsOn" : [ "pkg:maven/net.snowflake/snowflake-jdbc@4.4.2", "pkg:maven/org.apache.camel/camel-jackson3@4.24.0", "pkg:maven/org.apache.camel/camel-kamelet@4.24.0", "pkg:maven/org.apache.camel/camel-sql@4.24.0", "pkg:maven/org.apache.commons/commons-dbcp2@2.14.0" ]
   }, {
     "ref" : "kamelet:soap-action",
     "dependsOn" : [ "pkg:maven/org.apache.camel/camel-cxf-soap@4.24.0", "pkg:maven/org.apache.camel/camel-kamelet@4.24.0", "pkg:maven/org.apache.camel/camel-xpath@4.24.0", "pkg:maven/org.apache.camel/camel-xsd-json@4.24.0" ]
@@ -3343,7 +3343,7 @@
     "ref" : "pkg:maven/com.databricks/databricks-jdbc@3.4.6",
     "dependsOn" : [ ]
   }, {
-    "ref" : "pkg:maven/net.snowflake/snowflake-jdbc@4.4.1",
+    "ref" : "pkg:maven/net.snowflake/snowflake-jdbc@4.4.2",
     "dependsOn" : [ ]
   }, {
     "ref" : "pkg:maven/org.apache.activemq/activemq-client@6.4.0",
