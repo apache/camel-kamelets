@@ -37,6 +37,14 @@
                       constant: "Client"
                   - setBody:
                       constant: '<orderNotFound xmlns="http://example.com/orders"><orderId>404</orderId></orderNotFound>'
+              # a fault whose body is not XML: sent escaped, as text in the detail
+              - simple: "${body} contains '>422<'"
+                steps:
+                  - setHeader:
+                      name: "SoapFault"
+                      constant: "Order 422 not found"
+                  - setBody:
+                      constant: '{"error": "order <422> & its items are unknown"}'
               # the route builds the SOAP 1.2 fault itself, as XML text
               - simple: "${body} contains '>409<'"
                 steps:

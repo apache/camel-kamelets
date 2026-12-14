@@ -41,6 +41,17 @@
                       constant: "Client"
                   - setBody:
                       simple: '<orderNotFound xmlns="http://example.com/orders"><orderId>${variable.orderId}</orderId></orderNotFound>'
+              # a fault whose body is not XML, such as the JSON error of a REST service: sent escaped, as text
+              - simple: "${variable.orderId} == '422'"
+                steps:
+                  - setHeader:
+                      name: "SoapFault"
+                      simple: "Order ${variable.orderId} not found"
+                  - setHeader:
+                      name: "SoapFaultCode"
+                      constant: "Client"
+                  - setBody:
+                      constant: '{"error": "order <422> & its items are unknown"}'
               # the route builds the SOAP fault itself, as XML text, with no SoapFault header
               - simple: "${variable.orderId} == '409'"
                 steps:

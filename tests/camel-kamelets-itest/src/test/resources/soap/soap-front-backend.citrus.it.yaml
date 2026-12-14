@@ -16,7 +16,7 @@
 # ---------------------------------------------------------------------------
 
 name: soap-front-backend-test
-description: 'soap-source serves a SOAP front that calls a legacy SOAP service with soap-action: a reply, a call with no address to the address of the WSDL, a declared fault passed on, a fault the route builds as text, a muted route failure, a DOCTYPE refused'
+description: 'soap-source serves a SOAP front that calls a legacy SOAP service with soap-action: a reply, a call with no address to the address of the WSDL, a declared fault passed on, a fault detail that is not XML sent escaped, a fault the route builds as text, a muted route failure, a DOCTYPE refused'
 actions:
   # The legacy service, then the front that calls it
   - camel:
@@ -142,6 +142,30 @@ actions:
           type: "plaintext"
           body:
             data: '@contains(''<soap:Fault><faultcode>soap:Server</faultcode><faultstring>Exchange processing failed</faultstring><detail/></soap:Fault>'')@'
+
+  # A fault whose body is not XML, such as the JSON error of a REST service: the detail is the text, escaped, so the
+  # SOAP response stays well-formed XML, and a WARN names the fault element that the WSDL declares
+  - http:
+      client: "http://localhost:${soap.backend.port}"
+      sendRequest:
+        POST:
+          path: "/services/orders"
+          contentType: "text/xml"
+          body:
+            data: '<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><o:getOrder xmlns:o="http://example.com/orders"><o:orderId>422</o:orderId></o:getOrder></soap:Body></soap:Envelope>'
+  - http:
+      client: "http://localhost:${soap.backend.port}"
+      receiveResponse:
+        response:
+          status: 500
+          type: "plaintext"
+          body:
+            data: '<soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/"><soap:Body><soap:Fault><faultcode>soap:Client</faultcode><faultstring>Order 422 not found</faultstring><detail>{"error": "order &lt;422> &amp; its items are unknown"}</detail></soap:Fault></soap:Body></soap:Envelope>'
+  - camel:
+      cli:
+        verify:
+          integration: "soap-backend-route"
+          logMessage: 'The body is not XML, so it is sent as text in the detail of the fault: set the body to the fault element that the WSDL declares for the operation getOrder, such as <orderNotFound xmlns="http://example.com/orders">...</orderNotFound>'
 
   # The legacy route replies with a SOAP fault it built as XML text: the client gets it as a fault
   - http:
