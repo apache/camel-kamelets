@@ -1,0 +1,188 @@
+# ---------------------------------------------------------------------------
+# Licensed to the Apache Software Foundation (ASF) under one or more
+# contributor license agreements.  See the NOTICE file distributed with
+# this work for additional information regarding copyright ownership.
+# The ASF licenses this file to You under the Apache License, Version 2.0
+# (the "License"); you may not use this file except in compliance with
+# the License.  You may obtain a copy of the License at
+#
+#      http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# ---------------------------------------------------------------------------
+apiVersion: camel.apache.org/v1
+kind: Kamelet
+metadata:
+  name: context-web-search-action
+  annotations:
+    camel.apache.org/kamelet.support.level: "Preview"
+    camel.apache.org/catalog.version: "4.25.0-SNAPSHOT"
+    camel.apache.org/kamelet.icon: "data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4KPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MjAiCmhlaWdodD0iNDIwIiBzdHJva2U9IiMwMDAiIGZpbGw9Im5vbmUiPgo8cGF0aCBzdHJva2Utd2lkdGg9IjI2IgpkPSJNMjA5LDE1YTE5NSwxOTUgMCAxLDAgMiwweiIvPgo8cGF0aCBzdHJva2Utd2lkdGg9IjE4IgpkPSJtMjEwLDE1djM5MG0xOTUtMTk1SDE1TTU5LDkwYTI2MCwyNjAgMCAwLDAgMzAyLDAgbTAsMjQwIGEyNjAsMjYwIDAgMCwwLTMwMiwwTTE5NSwyMGEyNTAsMjUwIDAgMCwwIDAsMzgyIG0zMCwwIGEyNTAsMjUwIDAgMCwwIDAtMzgyIi8+Cjwvc3ZnPg=="
+    camel.apache.org/provider: "Apache Software Foundation"
+    camel.apache.org/kamelet.group: "Context.dev"
+    camel.apache.org/kamelet.namespace: "AI"
+  labels:
+    camel.apache.org/kamelet.type: "action"
+spec:
+  definition:
+    title: "Context.dev Web Search Action"
+    description: |-
+      Searches the web with Context.dev for each message, returning results with passages relevant to the query.
+
+      Use it to look up current information in a route, for example to give an AI agent source material for a question.
+
+      Input: the body is a search query, as a String of 1 to 500 characters. Incoming headers are removed and are not sent to Context.dev.
+
+      Output: the body is JSON text containing results with their URLs, titles, descriptions, relevance and Highlights. Empty results, the partial flag and each page's Highlights status are preserved; arbitrary provider diagnostic messages and account metadata are omitted. The Content-Type is application/json.
+
+      Good to know: each message makes one request to the Context.dev Search API with Highlights enabled. An API key is required, and requests consume credits from that account. Supply the key through a Camel property or vault. An HTTP error, a malformed response or a transport failure fails the message with a generic error; the error response body is discarded. The key is sent as a Bearer token and is not included in the body or output headers. The endpoint is fixed, and redirects are not followed.
+    required:
+      - apiKey
+    type: object
+    properties:
+      apiKey:
+        title: API Key
+        description: Context.dev API key (Bearer token).
+        type: string
+        format: password
+        x-descriptors:
+          - urn:camel:group:credentials
+      maxResults:
+        title: Maximum Results
+        description: Maximum results to request (1-100).
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 10
+  dataTypes:
+    # No default: non-String queries are rejected rather than implicitly converted.
+    in:
+      headers: {}
+    # No default: the template produces JSON text without changing the body's type.
+    out:
+      headers:
+        Content-Type:
+          title: Content Type
+          description: Always application/json.
+          type: string
+  dependencies:
+    - "camel:http"
+    - "camel:jq"
+    - "camel:kamelet"
+  template:
+    from:
+      uri: kamelet:source
+      steps:
+        - removeHeaders:
+            pattern: "*"
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${body} !is 'java.lang.String'"
+                steps:
+                  - throwException:
+                      exceptionType: java.lang.IllegalArgumentException
+                      message: "Context.dev search requires a query String of 1 to 500 characters"
+        - choice:
+            when:
+              - expression:
+                  simple:
+                    expression: "${body} regex '^\\s*$' || ${length()} > 500"
+                steps:
+                  - throwException:
+                      exceptionType: java.lang.IllegalArgumentException
+                      message: "Context.dev search requires a query String of 1 to 500 characters"
+        - setBody:
+            expression:
+              simple:
+                expression: '{"query":"${escape(json)}","numResults":{{maxResults}},"highlightsOptions":{"enabled":true} }'
+        - setHeader:
+            name: Content-Type
+            expression:
+              constant:
+                expression: application/json
+        - doTry:
+            steps:
+              - to:
+                  uri: https://api.context.dev/v1/web/search
+                  parameters:
+                    httpMethod: POST
+                    authMethod: Bearer
+                    authBearerToken: "RAW({{apiKey}})"
+                    authenticationPreemptive: true
+                    bridgeEndpoint: true
+                    followRedirects: false
+                    skipRequestHeaders: true
+                    skipResponseHeaders: true
+                    throwExceptionOnFailure: false
+                    connectionRequestTimeout: 10000
+                    responseTimeout: 60000
+              - choice:
+                  when:
+                    - expression:
+                        simple:
+                          expression: "${header.CamelHttpResponseCode} < 200 || ${header.CamelHttpResponseCode} >= 300"
+                      steps:
+                        - throwException:
+                            exceptionType: java.lang.IllegalStateException
+                            message: "Context.dev web search request failed"
+              - transform:
+                  expression:
+                    jq:
+                      resultType: java.lang.String
+                      expression: >-
+                        if type != "object" or has("error") or (.results | type) != "array" then
+                          error("Invalid Context.dev search response")
+                        else
+                          {results: [.results[] |
+                            . as $r |
+                            if type != "object" or (.url | type) != "string" or
+                              (.title | type) != "string" or (.description | type) != "string" or
+                              (["high", "medium", "low"] | index($r.relevance)) == null then
+                              error("Invalid Context.dev search result")
+                            else
+                              .highlights as $h |
+                              if ($h | type) != "object" or
+                                (["SUCCESS", "NOT_REQUESTED", "TIMEOUT", "CONTENT_TOO_LARGE",
+                                  "WEBSITE_ACCESS_ERROR", "WEBSITE_BLOCKED", "WEBSITE_NOT_FOUND", "ERROR"] | index($h.code)) == null or
+                                ($h.code == "SUCCESS" and (($h.highlights | type) != "array" or
+                                  any($h.highlights[]; type != "string"))) then
+                                error("Invalid Context.dev Highlights response")
+                              else
+                                {url, title, description, relevance,
+                                  highlights: {code: $h.code,
+                                    highlights: (if $h.code == "SUCCESS" then $h.highlights else null end)}}
+                              end
+                            end]}
+                          + (if has("partial") then
+                              if (.partial | type) == "boolean" then {partial}
+                              else error("Invalid Context.dev partial status") end
+                            else {} end)
+                        end
+            doCatch:
+              - exception:
+                  - java.lang.Exception
+                steps:
+                  - setBody:
+                      expression:
+                        constant:
+                          expression: ""
+                  - removeProperty:
+                      name: CamelExceptionCaught
+                  - throwException:
+                      exceptionType: java.lang.IllegalStateException
+                      message: "Context.dev web search request failed"
+            doFinally:
+              steps:
+                - removeHeaders:
+                    pattern: "*"
+                - setHeader:
+                    name: Content-Type
+                    expression:
+                      constant:
+                        expression: application/json

@@ -560,6 +560,16 @@
     "namespace" : "Cloud",
     "provider" : "Apache Software Foundation"
   }, {
+    "name" : "context-web-search-action",
+    "type" : "action",
+    "supportLevel" : "Preview",
+    "title" : "Context.dev Web Search Action",
+    "summary" : "Searches the web with Context.dev for each message, returning results with passages relevant to the query.",
+    "description" : "Searches the web with Context.dev for each message, returning results with passages relevant to the query.\n\nUse it to look up current information in a route, for example to give an AI agent source material for a question.\n\nInput: the body is a search query, as a String of 1 to 500 characters. Incoming headers are removed and are not sent to Context.dev.\n\nOutput: the body is JSON text containing results with their URLs, titles, descriptions, relevance and Highlights. Empty results, the partial flag and each page's Highlights status are preserved; arbitrary provider diagnostic messages and account metadata are omitted. The Content-Type is application/json.\n\nGood to know: each message makes one request to the Context.dev Search API with Highlights enabled. An API key is required, and requests consume credits from that account. Supply the key through a Camel property or vault. An HTTP error, a malformed response or a transport failure fails the message with a generic error; the error response body is discarded. The key is sent as a Bearer token and is not included in the body or output headers. The endpoint is fixed, and redirects are not followed.",
+    "group" : "Context.dev",
+    "namespace" : "AI",
+    "provider" : "Apache Software Foundation"
+  }, {
     "name" : "couchbase-sink",
     "type" : "sink",
     "supportLevel" : "Stable",
