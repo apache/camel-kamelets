@@ -1,6 +1,6 @@
 # AWS S3 Kamelet test
 
-This test verifies the AWS S3 Kamelet source defined in [aws-s3-source.kamelet.yaml](aws-s3-source.kamelet.yaml)
+This test verifies the AWS S3 Kamelet source defined in [aws-s3-source.kamelet.yaml](../../../../../../../kamelets/aws-s3-source.kamelet.yaml)
 
 ## Objectives
 
