@@ -1,6 +1,6 @@
 # AWS SQS Kamelet test
 
-This test verifies the AWS SQS Kamelet source defined in [aws-sqs-source.kamelet.yaml](aws-sqs-source.kamelet.yaml)
+This test verifies the AWS SQS Kamelet source defined in [aws-sqs-source.kamelet.yaml](../../../../../../../kamelets/aws-sqs-source.kamelet.yaml)
 
 ## Objectives
 

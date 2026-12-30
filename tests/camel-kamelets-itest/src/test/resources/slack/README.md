@@ -1,6 +1,6 @@
 # Slack Kamelet test
 
-This test verifies the Slack Kamelets defined in [slack-source.kamelet.yaml](slack-source.kamelet.yaml)
+This test verifies the Slack Kamelets defined in [slack-source.kamelet.yaml](../../../../../../kamelets/slack-source.kamelet.yaml)
 
 ## Objectives
 
